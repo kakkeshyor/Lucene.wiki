@@ -1,4 +1,8 @@
-A typical Information Retrieval (IR) experiment pipeline has the following stages: `parse -> index -> search -> evaluate`. This brief write-up describes the Java code that implements the first two stages. The classes involved are `IndexTREC` and `TrecAnalyzer`. TREC is a IR evaluation workshop that maintains data collections composed of documents, queries and relevance judgments (mapping documents relevant to queries) for the IR research community to use for experiments. This mod of Lucene-5.4.0 processes TREC data sets.
+A typical Information Retrieval (IR) experiment pipeline has the following stages: 
+
+`parse -> index -> search -> evaluate`
+
+This brief write-up describes the Java code that implements the first two stages. The classes involved are `IndexTREC` and `TrecAnalyzer`. TREC is a IR evaluation workshop that maintains data collections composed of documents, queries and relevance judgments (mapping documents relevant to queries) for the IR research community to use for experiments. This mod of Lucene-5.4.0 processes TREC data sets.
 
 The command-line invocation is
 ```
