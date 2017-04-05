@@ -5,20 +5,7 @@ A typical Information Retrieval (IR) experiment pipeline has the following stage
 This write-up describes Java code that implements the first three stages. The classes involved are:
 
 - `IndexTREC`
-  - public static EnumSet<FileVisitOption> visitor_opts
-  - public static class DocVisitor extends SimpleFileVisitor<Path>
-    - IndexWriter writer
-    - DocVisitor(IndexWriter writer_)
-    - public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) 
-  - private IndexTREC()
-  - static void indexDocs(final IndexWriter writer, Path path)
-  - static void parseDoc(IndexWriter writer, Path file)
-  - public static void main(String[] args)
- - `TrecAnalyzer`
-   - String stemmer
-   - CharArraySet stopwords
-   - public TrecAnalyzer(String[] opt)
-   - TokenStreamComponents createComponents(String fieldName)
+- `TrecAnalyzer`
 
 [TREC](http://trec.nist.gov) is a IR evaluation workshop that maintains data sets composed of documents, queries and relevance judgments (judgments mapping relevant documents to queries) for the IR research community to use for experiments. This mod of Lucene-5.4.0 can process TREC data sets, and provide a way for the researcher to implement her own search algorithm (aka retrieval model).
 
@@ -42,7 +29,7 @@ where
 [z] - The class that implements a particular stemming algorithm.
 ```
 
-The input to `IndexTREC is a large number of plain text files, each containing a set of documents enclosed in the `<DOC>` & `</DOC>` tags.
+The input to `IndexTREC is a large number of plain text files, each containing a set of documents enclosed in the `<DOC>`, `</DOC>` tags.
 
 ```xml
 <DOC>
@@ -53,14 +40,12 @@ said was, 'Why is a raven like a writing-desk?'
 <DOC>
  <DOCNO>B</DOCNO>
  LEWIS CARROLL himself proposed an answer in the 1897 final revision
- of Alice's Adventures. "Because it can produce a few notes, though
- they are very flat; and it is never put with the wrong end in front!"
+ of Alice's Adventures.
 </DOC>
 <DOC>
  <DOCNO>C</DOCNO>
  Martin Gardner, in More Annotated Alice (1990) gave two possible
- answers, sent in by readers: "both have quills dipped in ink" and
- "because it slopes with a flap".
+ answers, sent in by readers.
 </DOC>
 ```
 
@@ -90,7 +75,7 @@ The chain of calls
 
 `indexDocs(DocVisitor.visitFile(parseDoc()))`
 
-initiates parsing of the input files. `parseDoc()` uses the [jsoup](https://jsoup.org) library to go over the (XML-like) mark-up in TREC documents and pick the content between any `<DOC>` & `</DOC>` tags (a unit of TREC document).
+initiates parsing of the input files. `parseDoc()` uses the [jsoup](https://jsoup.org) library to go over the (XML-like) mark-up in TREC documents and pick the content between any `<DOC>`, `</DOC>` tags (a unit of TREC document).
 
 ```java
 for (Element elm : soup.select("DOC")) {
@@ -110,7 +95,7 @@ for (Element elm : soup.select("DOC")) {
 }
 ```
 
-Lucene's internal representation of a document `doc` has a set of fields for storing the document's contents. `doc.add()` stores the contents of the `<DOCNO>` & `</DOCNO>` tags, which is used as a unique identifier of a document, in the `docno` field, and, the entire text grabbed from between the `<DOC>` & `</DOC>` tags is stored in the `contents` field.
+Lucene's internal representation of a document `doc` has a set of fields for storing the document's contents. `doc.add()` stores the contents of the `<DOCNO>`, `</DOCNO>` tags, which is used as a unique identifier of a document, in the `docno` field, and, the entire text grabbed from between the `<DOC>`, `</DOC>` tags is stored in the `contents` field.
 
 #### CODE
 
