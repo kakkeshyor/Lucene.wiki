@@ -34,8 +34,8 @@ The input to `IndexTREC is a large number of plain text files, each containing a
 ```xml
 <DOC>
  <DOCNO>A</DOCNO>
-The Hatter opened his eyes very wide on hearing this; but all he 
-said was, 'Why is a raven like a writing-desk?'
+ The Hatter opened his eyes very wide on hearing this; but all he 
+ said was, 'Why is a raven like a writing-desk?'
 </DOC>
 <DOC>
  <DOCNO>B</DOCNO>
