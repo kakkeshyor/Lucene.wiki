@@ -107,15 +107,20 @@ Lucene's internal representation of a document `doc` has a set of fields for sto
 
 [TrecAnalyzer.java](https://github.com/TheSeaOfRhun/LTR/blob/master/src/TrecAnalyzer.java)
 
-In this class the steps for tokenizing text and the processing of each token is specified. The constructor reads a list of stop words into memory and also stows away the a string naming the stemming algorithm. Then in `createComponents()` the term-processing pipeline is set up, as a series of transformations
+In this class the steps for tokenizing text and the processing of each token is specified. The constructor reads a list of stop words into memory and also stows away the string naming the stemming algorithm. Then in `createComponents()` the term-processing pipeline is set up, as a series of transformations
 
 `TokenStreamComponents(StemmerX(StopFilter(LowerCaseFilter(WhitespaceTokenizer()))))`
 
 whose details is in this shortened version of the code
 
 ```java
-public TrecAnalyzer(String[] opt)
+public class TrecAnalyzer extends Analyzer
 {
+    String       stemmer   = null;
+    CharArraySet stopwords = null;
+
+    public TrecAnalyzer(String[] opt)
+    {
 	super();
 
 	if (!opt[0].equals("None")) {
@@ -129,11 +134,11 @@ public TrecAnalyzer(String[] opt)
 	    
 	if (!opt[1].equals("None"))
 	    stemmer = opt[1];
-}
+    }
 
-@Override
-protected TokenStreamComponents createComponents(String fieldName)
-{
+    @Override
+    protected TokenStreamComponents createComponents(String fieldName)
+    {
 	Tokenizer   source = new WhitespaceTokenizer();
 	TokenStream filter = new LowerCaseFilter(source); // all the stemmers need lower case tokens
 	String      pkg    = "org.apache.lucene.analysis.en.";
@@ -142,13 +147,14 @@ protected TokenStreamComponents createComponents(String fieldName)
 	    filter = new StopFilter(filter, stopwords);
 
 	if (stemmer != null) {
-		 filter = (TokenStream)Class
-			.forName(pkg + stemmer)
-			.getConstructor(TokenStream.class)
-			.newInstance(filter);
+            filter = (TokenStream)Class
+                .forName(pkg + stemmer)
+                .getConstructor(TokenStream.class)
+                .newInstance(filter);
 	}
 
         return new TokenStreamComponents(source, filter);
+    }
 }
 ```
 
@@ -214,7 +220,7 @@ reader.close();
 //...
 ```
 
-The query parser `parse()` is initialized with the identical `TrecAnalyzer` object used for indexing because document and query text must be parsed using the same rules. Otherwise, if a document words are normalized using a stemming algorithm, reducing `running` to `run`, while the query's word is not, then a query containing `running` will never match documents containing it.
+The query parser `parse()` is initialized with the identical `TrecAnalyzer` object used for indexing because document and query text must be parsed using the same rules. Otherwise, if a document's words are normalized using a stemming algorithm, reducing `running` to `run`, while the query's words are not, then a query containing `running` will never match documents containing `running`.
 
 `doBatchSearch()` performs the search, retrieving `numTotalHits` documents and keeping `min(numTotalHits, numret)` documents to prettyprint as the search result. A `HashMap` keeps track of query IDs and is looked up each time to ensure duplicate documents don't get reported in the result.
 
