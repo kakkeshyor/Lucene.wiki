@@ -6,18 +6,16 @@ This write-up describes Java code that implements the first three stages. The cl
 
 - `IndexTREC`
 - `TrecAnalyzer`
+- `BatchSearch`
 
 [TREC](http://trec.nist.gov) is a IR evaluation workshop that maintains data sets composed of documents, queries and relevance judgments (judgments mapping relevant documents to queries) for the IR research community to use for experiments. This mod of Lucene-5.4.0 can process TREC data sets, and provide a way for the researcher to implement her own search algorithm (aka retrieval model).
-
-#### PARSE & INDEX A CORPUS
+***
+### PARSE & INDEX A CORPUS
 
 The command-line invocation is
 
 ```
-java -cp LTR/lib/* IndexTREC -index [w]
-     	 	   	     -docs  [x]
-			     -stop  [y]
-			     -stem  [z]
+java -cp LTR/lib/* IndexTREC -index [w] -doc [x] -stop [y] -stem [z]
 ```
 
 where
@@ -29,7 +27,7 @@ where
 [z] - The class that implements a particular stemming algorithm.
 ```
 
-The input to `IndexTREC is a large number of plain text files, each containing a set of documents enclosed in the `<DOC>`, `</DOC>` tags.
+The input to `IndexTREC` is a large number of plain text files, each containing a set of documents enclosed in the `<DOC>`, `</DOC>` tags.
 
 ```xml
 <DOC>
@@ -48,14 +46,16 @@ The input to `IndexTREC is a large number of plain text files, each containing a
  answers, sent in by readers.
 </DOC>
 ```
-
-##### CODE
+***
+#### CODE
 
 [IndexTREC.java](https://github.com/sauparna/LTR/blob/master/src/IndexTREC.java)
 
 In this block of code in `main()`, objects are instantiated and the parsing and indexing starts from the call to `indexDocs()`. This function uses a `DocVisitor` object to walk a directory tree and gobble up files (following symbolic links if they exist).
 
 ```java
+//...
+
 Directory dir         = FSDirectory.open(Paths.get(indexPath));
 TrecAnalyzer analyzer = new TrecAnalyzer(opt);
 IndexWriterConfig iwc = new IndexWriterConfig(analyzer);
@@ -65,6 +65,8 @@ iwc.setUseCompoundFile(false);
 IndexWriter writer    = new IndexWriter(dir, iwc);
 indexDocs(writer, docDir);
 writer.close();
+
+//...
 ```
 
 The steps may be summarized like a chain of function calls. This is a conceptual view, where I have quoted the actual object and function names from the code, and is not syntactically correct. Nonetheless it sketches the idea:
@@ -78,6 +80,8 @@ The chain of calls
 initiates parsing of the input files. `parseDoc()` uses the [jsoup](https://jsoup.org) library to go over the (XML-like) mark-up in TREC documents and pick the content between any `<DOC>`, `</DOC>` tags (a unit of TREC document).
 
 ```java
+//...
+
 for (Element elm : soup.select("DOC")) {
 	    docno = "x";
 	    txt   = "x";
@@ -93,11 +97,13 @@ for (Element elm : soup.select("DOC")) {
 	    doc.add(new TextField("contents", txt, Field.Store.NO));
 	    writer.addDocument(doc);
 }
+
+//...
 ```
 
 Lucene's internal representation of a document `doc` has a set of fields for storing the document's contents. `doc.add()` stores the contents of the `<DOCNO>`, `</DOCNO>` tags, which is used as a unique identifier of a document, in the `docno` field, and, the entire text grabbed from between the `<DOC>`, `</DOC>` tags is stored in the `contents` field.
-
-##### CODE
+***
+#### CODE
 
 [TrecAnalyzer.java](https://github.com/TheSeaOfRhun/LTR/blob/master/src/TrecAnalyzer.java)
 
@@ -145,6 +151,7 @@ protected TokenStreamComponents createComponents(String fieldName)
         return new TokenStreamComponents(source, filter);
 }
 ```
+
 The TrecAnalyzer object sets up the following processing steps:
 
 - Token separators - Using `WhitespaceTokenizer()` input text is split into tokens at white spaces.
@@ -153,17 +160,13 @@ The TrecAnalyzer object sets up the following processing steps:
 - Stemming algorithm - The choice of algorithm to normalize inflections like `ran` and `running`, to `run`. The class is chosen at run-time using reflection.
 
 Finally the specifications are returned, encapsulated in a `TokenStreamComonents` object.
-
-#### SEARCH
+***
+### SEARCH
 
 The command-line invocation is
 
 ```
-java -cp LTR/lib/* BatchSearch -index      [v]
-     	 	   	       -queries    [w]
-			       -similarity [x]
-			       -stop       [y]
-			       -stem       [z]
+java -cp LTR/lib/* BatchSearch -index [v] -queries [w] -similarity [y] -stop [y] -stem [z]
 ```
 
 where
@@ -177,8 +180,8 @@ where
 ```
 
 The class is named `BatchSearch` because it searches a corpus using a batch of queries, which is what typically an IR experiment involves. A set of search results is evaluated (that is, it's quality is measured), and the evaluation measure is averaged over the set of queries.
-
-##### CODE
+***
+#### CODE
 
 [BatchSearch.java](https://github.com/TheSeaOfRhun/LTR/blob/master/src/BatchSearch.java)
 
@@ -211,7 +214,11 @@ reader.close();
 //...
 ```
 
-The query parser `parse()` is initialized with the identical `TrecAnalyzer` object used for indexing because document and query text must be parsed using the same rules. Otherwise, if one stems `ran` to `run` while the other does note, a query containing `ran` will never match documents containing it. The view of it as a series of transformations, in sketchy pseudocode looks like this:
+The query parser `parse()` is initialized with the identical `TrecAnalyzer` object used for indexing because document and query text must be parsed using the same rules. Otherwise, if a document words are normalized using a stemming algorithm, reducing `running` to `run`, while the query's word is not, then a query containing `running` will never match documents containing it.
+
+`doBatchSearch()` performs the search, retrieving `numTotalHits` documents and keeping `min(numTotalHits, numret)` documents to prettyprint as the search result. A `HashMap` keeps track of query IDs and is looked up each time to ensure duplicate documents don't get reported in the result.
+
+The view as a series of transformations, in sketchy pseudocode looks like
 
 ```
 i = IndexSearcher(IndexReader(DirectoryReader(index)))
@@ -224,4 +231,5 @@ doBatchSearch(i, q)
     prettyprint(result)
 }
 ```
-`SimilarityX` refers to the name of the similarity class chosen at run-time using reflection. `M` is the number of documents to retrieve. Lucene's `Similarity` class is described in detail in a separate chapter in this Wiki. *Similarity* here refers to the concept of computing the similarity of two pieces of text. In Lucene there exists a large variety of classes that implement models of similarity.
+
+`SimilarityX` refers to the name of the similarity class chosen at run-time using reflection. `M` is the number of documents to retrieve. *Similarity* here refers to the concept of computing the similarity of two pieces of text. In Lucene there exists a large variety of classes that implement models of similarity.
