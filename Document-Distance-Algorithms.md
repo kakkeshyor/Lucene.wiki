@@ -1,6 +1,6 @@
 Lucene has a variety of implementations of *document distance algorithms* to compute the similarity between a query and a document. In Lucene's code and documentation they are called *similarity* classes. In Information Retrieval parlance they are known as *retrieval model* or *model*, because it is a mathematical model of similarity.
 
-The models in LTR are to in the [models](https://github.com/TheSeaOfRhun/LTR) file. Here is a table where the first column are short names LTR uses to identify the actual Java classes.
+The models in LTR are in the [models](https://github.com/TheSeaOfRhun/LTR) file. Here is a table where the first column are short names LTR uses to identify the actual Java classes.
 
 ```
 --------------------------------------------------------------------------
