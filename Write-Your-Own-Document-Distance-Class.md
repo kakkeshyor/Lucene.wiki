@@ -130,8 +130,8 @@ public class TMPL extends Similarity {
 	    idf = tw.idf;
 	    adl = tw.adl;
 	    dl = (float)norms.get(doc);
-	    K = 1.2f;
-	    w = tf / (K + tf) * idf / dl;
+	    K = 1.0f;
+	    w = 1.0f;
 	    return w;
 	}
 
@@ -182,7 +182,7 @@ public class TMPL extends Similarity {
 ***
 #### PARTS TO MODIFY
 
-`TMPL` is modified in two places; where the `IDF` computation happens and then the computation for `w`:
+`TMPL` is modified in two places; `computeWeight()` where the `IDF` is computed and `TFIDFScorer.score()` where the term's weight `w` is computed.
 
 ```java
     @Override
@@ -223,7 +223,7 @@ public class TMPL extends Similarity {
 	    adl = tw.adl;
 	    dl = (float)norms.get(doc);
 	    K = 1.2f;
-	    w = tf / (K + tf) * idf / dl;
+	    w = (tf / (K + tf)) * idf * (1 / dl);
 	    return w;
 	}
 
@@ -232,13 +232,15 @@ public class TMPL extends Similarity {
     }
 ```
 
+Extra parentheses is used in the expression for `w` in `TFIDFScorer.score()` so that it visually resembles the expression for `w` shown in the previous section.
+
 ***
 ### COMPUTATION OF THE BM25 ALGORITHM
 
-Here is a more complex computation for `w`; the `BM25` algorithm.
+Here is a more complex computation for `w`; the BM25 algorithm.
 
 ``` 
-          (k1 + 1) * tf                N - n + 0.5   
+          (k1 + 1) * tf                N - n + 0.5       
 w =  ---------------------- * log(1 + ------------- )
                        dl                n + 0.5
      k1 * (1 - b + b * ---)
@@ -397,4 +399,3 @@ public class BM25 extends Similarity
     }
 }
 ```
-
