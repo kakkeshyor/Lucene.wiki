@@ -48,12 +48,12 @@ w =  -------- * log --- * ---
 
 Because df(n) is of the form log(N / n), proportional to the inverse of the document-frequency, it is popularly known as *Inverse Document Frequency (IDF)*.
 
-In the sections that follow, the computation of `w` in this way is pointed out in code.
+In the sections that follow, the computation of the above expression for `w` is pointed out in code.
 
 ***
 ### FILL IN A TEMPLATE
 
-TMPL.java was derived from [BM25Similarity.java](https://lucene.apache.org/core/5_4_0/core/org/apache/lucene/search/similarities/BM25Similarity.html) by stripping it of most of its bell-n-whistles,
+`TMPL.java` was derived from [BM25Similarity.java](https://lucene.apache.org/core/5_4_0/core/org/apache/lucene/search/similarities/BM25Similarity.html) by stripping it of most of its bell-n-whistles,
 
 ***
 #### CODE
